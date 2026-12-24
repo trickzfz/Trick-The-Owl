@@ -12,17 +12,23 @@ const link = (() => {
       if (b - a < best) { best = b - a; pc.skew = s - (a + b) / 2; pc.ready = true; }
     }
   }
+  async function unlock(d) {
+    const raw = bin(d.c), text = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, key, raw.slice(12));
+    return JSON.parse(new TextDecoder().decode(text));
+  }
   async function take(d) {
     if (!d || !d.c) return;
-    try {
-      const raw = bin(d.c), text = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, key, raw.slice(12));
-      pc.data = JSON.parse(new TextDecoder().decode(text)); seen = d.s; check();
-    } catch { }
+    try { pc.data = await unlock(d); seen = d.s; check(); } catch { }
+  }
+  async function year() {
+    const r = await fetch(mail.u + "/rooms/" + mail.r + "/days.json"); if (!r.ok) throw new Error(r.status);
+    const d = await r.json(); return d && d.c ? unlock(d) : null;
   }
   function check() { pc.on = !!(pc.data && pc.data.on && Date.now() + pc.skew - seen < 115000); tell(); }
   function open() {
     if (!mail || ear) return;
     clock().catch(() => { }).then(check);
+    days.fresh(year).then(() => tell());
     ear = new EventSource(mail.u + "/rooms/" + mail.r + "/state.json");
     ear.addEventListener("put", e => take(JSON.parse(e.data).data));
   }

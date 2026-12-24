@@ -40,6 +40,14 @@ button:focus-visible{outline:2px solid #2FD3B5;outline-offset:3px}
 .keys button{min-height:50px;border:2px solid #F2E6CF;background:#15181B;color:#F2E6CF;font:inherit;font-size:15px;cursor:pointer;border-radius:0;display:grid;place-items:center;padding:0;touch-action:manipulation}
 .keys button:active,.keys .hit{background:#2FD3B5;border-color:#2FD3B5;color:#06231D}
 .keys svg{width:24px;height:24px;fill:currentColor;shape-rendering:crispEdges}
+#pray{border-top:2px solid #23282B;padding:14px 0 16px}
+#praywhat{font-size:17px;line-height:1.35;margin:0;font-weight:600;color:#F2E6CF}
+#praymore{color:#2FD3B5;font-size:14px;margin:2px 0 12px}
+.times{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;list-style:none;padding:0;margin:0}
+.times li{margin:0;text-align:center;padding:7px 0 8px;border:2px solid transparent;font-size:12px;line-height:1.35;color:#A9A190}
+.times b{display:block;color:#F2E6CF;font-size:15px;font-weight:600}
+.times .gone b{color:#A9A190}
+.times .next{border-color:#2FD3B5;color:#2FD3B5}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -52,6 +60,7 @@ button:focus-visible{outline:2px solid #2FD3B5;outline-offset:3px}
 <button data-w="toggle" id="play" aria-label="Play or pause"><svg viewBox="0 0 12 12"><path id="playicon" d="M3 2h2v8H3zM7 2h2v8H7z"/></svg></button>
 <button data-w="next" aria-label="Next song"><svg viewBox="0 0 12 12"><path d="M8 2h2v8H8zM2 2h1v1h1v1h1v1h1v2H5v1H4v1H3v1H2z"/></svg></button>
 <button data-w="break" id="break">Break</button></div></section>
+<section id="pray" hidden aria-label="Prayer times"><p id="praywhat"></p><p id="praymore"></p><ul class="times" id="times"></ul></section>
 <section id="install" hidden><h1>Take me home</h1><ol><li>Tap the Share button in your browser.</li><li>Choose <b>Add to Home Screen</b>. If you see "Open as Web App", leave it on.</li><li>Open me from my new icon.</li></ol></section>
 <section id="ask" hidden><h1>Can I write to you?</h1><p>Tap the button, then choose Allow. I only write when something is done.</p><button class="go" id="allow">Let Trick write to me</button></section>
 <section id="link" hidden><h1>Almost there</h1><p>Copy my link code and give it to your PC. It only works together with the key on that PC.</p><button class="go" id="copy">Copy link code</button><button class="quiet" id="later" hidden>I already did this</button></section>
@@ -60,6 +69,7 @@ button:focus-visible{outline:2px solid #2FD3B5;outline-offset:3px}
 <div id="say" role="status"></div>
 </main>
 <script src="store.js"></script>
+<script src="days.js"></script>
 <script src="link.js"></script>
 <script src="owl.js"></script>
 <script>
@@ -75,6 +85,19 @@ if ("serviceWorker" in navigator) {
 }
 const LOOK = { metal: "headbanging", sad: "a little sad", chill: "chill", hiphop: "hip-hop", dance: "dancing" }, DO = { clay: "Blender is open", bricks: "Building in Roblox Studio", game: "You are gaming", laptop: "Writing code" };
 const left = ms => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+const span = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60 ? m % 60 + " min" : ""); };
+let drawn = "";
+function prayCard() {
+  const t = home ? days.today() : null; $("pray").hidden = !t; if (!t) return;
+  const now = Date.now(), n = t.next;
+  $("praywhat").textContent = t.now ? "It is time for " + t.now.name : t.fast && now < t.iftar && now >= t.imsak ? "Iftar in " + span(t.iftar - now) : n ? n.name + " in " + span(n.at - now) : "All prayers today have passed";
+  $("praymore").textContent = t.now ? t.now.text : t.fast && now < t.imsak ? "Imsak at " + t.imsakText : n ? "at " + n.text + (n.tomorrow ? " tomorrow" : "") : "";
+  const mark = JSON.stringify(t.list.map(p => [p.name, p.at <= now, n === p])); if (mark === drawn) return; drawn = mark;
+  $("times").replaceChildren(...t.list.map(p => {
+    const li = document.createElement("li"), b = document.createElement("b"); li.className = p === n ? "next" : p.at <= now ? "gone" : "";
+    b.textContent = p.text.slice(0, -3); li.append(p.name, b); li.setAttribute("aria-label", p.name + ", " + p.text); return li;
+  }));
+}
 let paired = false;
 function pcCard() {
   $("pc").hidden = !home || !paired; if (!paired) return;
@@ -90,7 +113,8 @@ $("keys").onclick = async e => {
   b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 250);
   try { await link.ask(b.dataset.w); } catch { say("I could not reach your PC."); setTimeout(() => say(""), 4000); }
 };
-setInterval(pcCard, 1000);
+setInterval(() => { pcCard(); prayCard(); }, 1000);
+days.load().then(prayCard);
 const sub = async () => { const r = await Promise.race([ready, new Promise(y => setTimeout(y, 6000, null))]); return r && r.pushManager ? r.pushManager.getSubscription() : null; };
 function ago(at) {
   const m = Math.round((Date.now() - at) / 60000);
