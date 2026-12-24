@@ -16,8 +16,14 @@ function moon() {
 function cheer() { cheerUntil = performance.now() + 4000; }
 function pose(s) {
   const d = new Date(), h = d.getHours(), night = h >= 23 || h < 7, xmas = d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25);
-  const m = performance.now() < cheerUntil ? "cheer" : MOODS[mood], bpm = { cheer: 130, pop: 120, metal: 150, "hip-hop": 92, chill: 80, sad: 66 }[m] || 60;
-  const b = s * bpm / 60, w = Math.floor(b), hit = Math.exp(-5 * (b - w)), side = w % 2 ? 1 : -1, open = Math.sin(s * 9) > 0 ? "caw" : "beak";
+  const live = !mood && pc.on && pc.data, along = live && pc.data.play, resting = live && pc.data.end > link.now();
+  const m = performance.now() < cheerUntil ? "cheer" : along ? { metal: "metal", sad: "sad", chill: "chill", hiphop: "hip-hop" }[pc.data.style] || "pop" : MOODS[mood], bpm = { cheer: 130, pop: 120, metal: 150, "hip-hop": 92, chill: 80, sad: 66 }[m] || 60;
+  let b = s * bpm / 60;
+  if (along && m !== "cheer" && pc.data.bpm) {
+    b = Math.max(0, (link.now() - pc.data.zero) * pc.data.bpm / 60000);
+    if (m === "metal") b *= (pc.data.bpm >= 75 && pc.data.bpm <= 92 ? 2 : 1) / (pc.data.slow ? 2 : 1);
+  }
+  const w = Math.floor(b), hit = Math.exp(-5 * (b - w)), side = w % 2 ? 1 : -1, open = Math.sin(s * 9) > 0 ? "caw" : "beak";
   let show, lean = 0, hop = 0, hat = 0, notes = !!m, cloud = false, zs = false;
   if (m === "cheer") { show = "upL upR base happy caw"; lean = 8 * Math.sin(Math.PI * b); hop = -5 * Math.abs(Math.sin(Math.PI * b)); }
   else if (m === "pop") { show = ["upL base downR", "upR base downL", "upL upR base", "base downL downR"][Math.floor(w / 2) % 4] + " happy " + open; lean = 8 * Math.sin(Math.PI * b); hop = -5 * Math.abs(Math.sin(Math.PI * b)); }
@@ -25,7 +31,8 @@ function pose(s) {
   else if (m === "hip-hop") { show = (Math.floor(w / 4) % 2 ? "upL base downR" : "upR base downL") + " shades " + open; lean = 6 * side * (1 - hit); hop = 3 * hit; }
   else if (m === "chill") { show = "base downL downR shut " + open; lean = 4 * Math.sin(Math.PI * b / 2); hop = 1.5 * hit; }
   else if (m === "sad") { show = "base downL downR shut " + open + " tear" + (1 + Math.floor(s * 1.3) % 2); lean = 3 * Math.sin(Math.PI * b / 4); cloud = true; }
-  else if (night) { show = "nap downL downR shut beak"; hop = Math.floor(s / 1.3) % 2; zs = true; }
+  else if (resting) { show = "base downR front beak mug"; hop = Math.floor(s / 1.1) % 2; }
+  else if (night && !(live && pc.data.app)) { show = "nap downL downR shut beak"; hop = Math.floor(s / 1.3) % 2; zs = true; }
   else {
     const day = Math.floor((d - d.getTimezoneOffset() * 60000) / 864e5), eye = ["side", "front", "look"][Math.floor(s / 2.6) % 3];
     show = ["base downL downR " + eye + " beak", "base front beak book", "base downL downR shades beak", "base front beak pad", "base downL happy beak balloon", "base downR " + eye + " beak mug"][(day * 5 + 2) % 6];

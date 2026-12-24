@@ -33,6 +33,13 @@ button:focus-visible{outline:2px solid #2FD3B5;outline-offset:3px}
 .row{padding:12px 0;border-top:2px solid #23282B}
 .row b{display:block}.row span{font-weight:400;color:#D8CDB8;display:block}.row time{font-weight:400;color:#A9A190;font-size:13px}
 .foot{display:flex;justify-content:space-between;border-top:2px solid #23282B;margin-top:4px}
+#pc{border-top:2px solid #23282B;padding:14px 0 18px}
+#pcwhat{font-size:17px;line-height:1.35;overflow-wrap:anywhere;color:#F2E6CF;margin:0;font-weight:600}
+#pcmore{color:#2FD3B5;font-size:14px;min-height:21px;margin:2px 0 12px}
+.keys{display:grid;grid-template-columns:1fr 1fr 1fr 1.7fr;gap:8px}
+.keys button{min-height:50px;border:2px solid #F2E6CF;background:#15181B;color:#F2E6CF;font:inherit;font-size:15px;cursor:pointer;border-radius:0;display:grid;place-items:center;padding:0;touch-action:manipulation}
+.keys button:active,.keys .hit{background:#2FD3B5;border-color:#2FD3B5;color:#06231D}
+.keys svg{width:24px;height:24px;fill:currentColor;shape-rendering:crispEdges}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -40,6 +47,11 @@ button:focus-visible{outline:2px solid #2FD3B5;outline-offset:3px}
 <button id="stage" aria-label="Trick the owl. Tap to change his mood"><canvas id="c" width="390" height="312"></canvas></button>
 <main>
 <div id="mood" aria-live="polite"></div>
+<section id="pc" hidden aria-label="Your PC"><p id="pcwhat"></p><p id="pcmore"></p><div class="keys" id="keys">
+<button data-w="previous" aria-label="Previous song"><svg viewBox="0 0 12 12"><path d="M2 2h2v8H2zM9 2h1v8H9V9H8V8H7V7H6V5h1V4h1V3h1z"/></svg></button>
+<button data-w="toggle" id="play" aria-label="Play or pause"><svg viewBox="0 0 12 12"><path id="playicon" d="M3 2h2v8H3zM7 2h2v8H7z"/></svg></button>
+<button data-w="next" aria-label="Next song"><svg viewBox="0 0 12 12"><path d="M8 2h2v8H8zM2 2h1v1h1v1h1v1h1v2H5v1H4v1H3v1H2z"/></svg></button>
+<button data-w="break" id="break">Break</button></div></section>
 <section id="install" hidden><h1>Take me home</h1><ol><li>Tap the Share button in your browser.</li><li>Choose <b>Add to Home Screen</b>. If you see "Open as Web App", leave it on.</li><li>Open me from my new icon.</li></ol></section>
 <section id="ask" hidden><h1>Can I write to you?</h1><p>Tap the button, then choose Allow. I only write when something is done.</p><button class="go" id="allow">Let Trick write to me</button></section>
 <section id="link" hidden><h1>Almost there</h1><p>Copy my link code and give it to your PC. It only works together with the key on that PC.</p><button class="go" id="copy">Copy link code</button><button class="quiet" id="later" hidden>I already did this</button></section>
@@ -48,6 +60,7 @@ button:focus-visible{outline:2px solid #2FD3B5;outline-offset:3px}
 <div id="say" role="status"></div>
 </main>
 <script src="store.js"></script>
+<script src="link.js"></script>
 <script src="owl.js"></script>
 <script>
 const KEY = "BOCxCJwLbcobQz7-MbcFZkJjgmrE3-UnavBWCyl-Vk56mdKeioSJPNJfzk5a7TKGu4v6AbfWr0PDZGScAE4yW6A";
@@ -60,6 +73,24 @@ if ("serviceWorker" in navigator) {
   ready = navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).catch(() => null);
   navigator.serviceWorker.addEventListener("message", () => { cheer(); show(); });
 }
+const LOOK = { metal: "headbanging", sad: "a little sad", chill: "chill", hiphop: "hip-hop", dance: "dancing" }, DO = { clay: "Blender is open", bricks: "Building in Roblox Studio", game: "Playing Roblox", laptop: "Writing code" };
+const left = ms => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+let paired = false;
+function pcCard() {
+  $("pc").hidden = !home || !paired; if (!paired) return;
+  const d = pc.data || {}, on = pc.on, rest = on && d.end > link.now();
+  $("pcwhat").textContent = !on ? "Your PC is asleep" : d.play ? "\u266A " + (d.song || "Something good") : rest ? "On a break" : DO[d.app] || "Your PC is on. It is quiet.";
+  $("pcmore").textContent = !on ? "Or I am not running there." : rest ? (d.name === "TIMER" ? "Timer " : "Break ") + left(d.end - link.now()) : d.play ? (LOOK[d.style] || "") + (d.bpm ? ", " + Math.round(d.bpm) + " BPM" : "") : "";
+  $("keys").hidden = !on;
+  $("break").textContent = rest ? "Stop" : "Break"; $("break").dataset.w = rest ? "stop" : "break";
+  $("playicon").setAttribute("d", d.play ? "M3 2h2v8H3zM7 2h2v8H7z" : "M3 1h1v1h1v1h1v1h1v1h1v2H7v1H6v1H5v1H4v1H3z");
+}
+$("keys").onclick = async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 250);
+  try { await link.ask(b.dataset.w); } catch { say("I could not reach your PC."); setTimeout(() => say(""), 4000); }
+};
+setInterval(pcCard, 1000);
 const sub = async () => { const r = await Promise.race([ready, new Promise(y => setTimeout(y, 6000, null))]); return r && r.pushManager ? r.pushManager.getSubscription() : null; };
 function ago(at) {
   const m = Math.round((Date.now() - at) / 60000);
@@ -70,6 +101,7 @@ function ago(at) {
 async function show(force) {
   if (!home) { $("install").hidden = false; return; }
   const can = "Notification" in window && "PushManager" in window, state = can ? Notification.permission : "none", s = await sub();
+  if (state === "granted") { paired = await link.start(pcCard).catch(() => false); pcCard(); }
   const all = await store.all(), linked = await store.flag("linked");
   let on = !home ? "install" : state === "denied" ? "blocked" : state !== "granted" || !s ? "ask" : force === "link" || !linked ? "link" : "news";
   if (home && !can) { on = "install"; say("This iPhone needs iOS 16.4 or later."); }
