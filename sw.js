@@ -1,5 +1,5 @@
 importScripts("store.js");
-const FILES = ["./", "store.js", "owl.js", "link.js", "days.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"], CACHE = "trick-8";
+const FILES = ["./", "store.js", "owl.js", "link.js", "days.js", "shows.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"], CACHE = "trick-9";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
