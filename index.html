@@ -78,9 +78,9 @@ const left = ms => { const t = Math.max(0, Math.round(ms / 1000)); return Math.f
 let paired = false;
 function pcCard() {
   $("pc").hidden = !home || !paired; if (!paired) return;
-  const d = pc.data || {}, on = pc.on, rest = on && d.end > link.now();
-  $("pcwhat").textContent = !on ? "Your PC is asleep" : d.play ? "\u266A " + (d.song || "Something good") : rest ? "On a break" : DO[d.app] || "Your PC is on. It is quiet.";
-  $("pcmore").textContent = !on ? "Or I am not running there." : rest ? (d.name === "TIMER" ? "Timer " : "Break ") + left(d.end - link.now()) : d.play ? (LOOK[d.style] || "") + (d.bpm ? ", " + Math.round(d.bpm) + " BPM" : "") : "";
+  const d = pc.data || {}, on = pc.on, rest = on && d.end > link.now(), busy = on && !rest && d.work > 0;
+  $("pcwhat").textContent = !on ? "Your PC is asleep" : busy ? "Claude is working" : d.play ? "\u266A " + (d.song || "Something good") : rest ? "On a break" : DO[d.app] || "Your PC is on. It is quiet.";
+  $("pcmore").textContent = !on ? "Or I am not running there." : rest ? (d.name === "TIMER" ? "Timer " : "Break ") + left(d.end - link.now()) : busy ? left(link.now() - d.work) + (d.play && d.song ? " \u266A " + d.song : "") : d.play ? (LOOK[d.style] || "") + (d.bpm ? ", " + Math.round(d.bpm) + " BPM" : "") : "";
   $("keys").hidden = !on;
   $("break").textContent = rest ? "Stop" : "Break"; $("break").dataset.w = rest ? "stop" : "break";
   $("playicon").setAttribute("d", d.play ? "M3 2h2v8H3zM7 2h2v8H7z" : "M3 1h1v1h1v1h1v1h1v1h1v2H7v1H6v1H5v1H4v1H3z");
