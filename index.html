@@ -60,7 +60,7 @@ if ("serviceWorker" in navigator) {
   ready = navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).catch(() => null);
   navigator.serviceWorker.addEventListener("message", () => { cheer(); show(); });
 }
-const sub = async () => { const r = await ready; return r && r.pushManager ? r.pushManager.getSubscription() : null; };
+const sub = async () => { const r = await Promise.race([ready, new Promise(y => setTimeout(y, 6000, null))]); return r && r.pushManager ? r.pushManager.getSubscription() : null; };
 function ago(at) {
   const m = Math.round((Date.now() - at) / 60000);
   if (m < 1) return "just now";
@@ -68,6 +68,7 @@ function ago(at) {
   return new Date(at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
 }
 async function show(force) {
+  if (!home) { $("install").hidden = false; return; }
   const can = "Notification" in window && "PushManager" in window, state = can ? Notification.permission : "none", s = await sub();
   const all = await store.all(), linked = await store.flag("linked");
   let on = !home ? "install" : state === "denied" ? "blocked" : state !== "granted" || !s ? "ask" : force === "link" || !linked ? "link" : "news";
