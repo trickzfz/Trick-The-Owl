@@ -110,7 +110,7 @@ function pcCard() {
   $("pc").hidden = !home || !paired; if (!paired) return;
   const d = pc.data || {}, on = pc.on, rest = on && d.end > link.now(), busy = on && !rest && d.work > 0;
   $("pcwhat").textContent = !on ? "Your PC is asleep" : busy ? "Claude is working" : d.app === "watch" ? (d.film ? "Movie time" : "Watching a video") : d.play ? "\u266A " + (d.song || "Something good") : rest ? "On a break" : DO[d.app] || pick(QUIET);
-  $("pcmore").textContent = !on ? pick(ASLEEP) : rest ? (d.name === "TIMER" ? "Timer " : "Break ") + left(d.end - link.now()) : busy ? left(link.now() - d.work) + (d.play && d.song ? " \u266A " + d.song : "") : d.app === "watch" ? pick(POPCORN) : d.play ? (d.app === "game" ? "gaming" : DO[d.app] ? DO[d.app].toLowerCase().replace("blender", "Blender").replace("roblox studio", "Roblox Studio") : LOOK[d.style] || "") + (d.bpm ? ", " + Math.round(d.bpm) + " BPM" : "") : "";
+  $("pcmore").textContent = on && d.say ? "\u201C" + d.say + "\u201D" : !on ? pick(ASLEEP) : rest ? (d.name === "TIMER" ? "Timer " : "Break ") + left(d.end - link.now()) : busy ? left(link.now() - d.work) + (d.play && d.song ? " \u266A " + d.song : "") : d.app === "watch" ? pick(POPCORN) : d.play ? (d.app === "game" ? "gaming" : DO[d.app] ? DO[d.app].toLowerCase().replace("blender", "Blender").replace("roblox studio", "Roblox Studio") : LOOK[d.style] || "") + (d.bpm ? ", " + Math.round(d.bpm) + " BPM" : "") : "";
   $("keys").hidden = !on;
   $("break").textContent = rest ? "Stop" : "Break"; $("break").dataset.w = rest ? "stop" : "break";
   $("playicon").setAttribute("d", d.play ? "M3 2h2v8H3zM7 2h2v8H7z" : "M3 1h1v1h1v1h1v1h1v1h1v2H7v1H6v1H5v1H4v1H3z");
