@@ -105,11 +105,12 @@ let paired = false;
 const pick = a => a[Math.floor(Date.now() / 12e5) * 7 % a.length];
 const ASLEEP = ["Or I am not running there.", "I am guarding it from here.", "Nothing to report.", "It is dark in there.", "I have the evening off."];
 const POPCORN = ["He made popcorn.", "No talking.", "He knows how it ends. He will not say.", "The popcorn is not for sharing.", "He is crying. It is the salt."];
+const MOOD = { happy: "I am in a good mood.", grumpy: "I am grumpy. Food helps.", sleepy: "I am not asleep. I am resting my eyes.", missed: "You were gone. I noticed.", soft: "I am right here.", sulk: "I am not talking to you. Feed me." };
 const QUIET = ["Your PC is on. It is quiet.", "Nothing is playing. I noticed.", "Quiet. I am watching the mouse.", "Your PC is on. I have the desk.", "All calm over here."];
 function pcCard() {
   $("pc").hidden = !home || !paired; if (!paired) return;
   const d = pc.data || {}, on = pc.on, rest = on && d.end > link.now(), busy = on && !rest && d.work > 0;
-  $("pcwhat").textContent = !on ? "Your PC is asleep" : busy ? "Claude is working" : d.app === "watch" ? (d.film ? "Movie time" : "Watching a video") : d.play ? "\u266A " + (d.song || "Something good") : rest ? "On a break" : DO[d.app] || pick(QUIET);
+  $("pcwhat").textContent = !on ? "Your PC is asleep" : busy ? "Claude is working" : d.app === "watch" ? (d.film ? "Movie time" : "Watching a video") : d.play ? "\u266A " + (d.song || "Something good") : rest ? "On a break" : DO[d.app] || MOOD[d.mood] || pick(QUIET);
   $("pcmore").textContent = on && d.say ? "\u201C" + d.say + "\u201D" : !on ? pick(ASLEEP) : rest ? (d.name === "TIMER" ? "Timer " : "Break ") + left(d.end - link.now()) : busy ? left(link.now() - d.work) + (d.play && d.song ? " \u266A " + d.song : "") : d.app === "watch" ? pick(POPCORN) : d.play ? (d.app === "game" ? "gaming" : DO[d.app] ? DO[d.app].toLowerCase().replace("blender", "Blender").replace("roblox studio", "Roblox Studio") : LOOK[d.style] || "") + (d.bpm ? ", " + Math.round(d.bpm) + " BPM" : "") : "";
   $("keys").hidden = !on;
   $("break").textContent = rest ? "Stop" : "Break"; $("break").dataset.w = rest ? "stop" : "break";

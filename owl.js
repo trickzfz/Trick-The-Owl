@@ -95,12 +95,18 @@ function pose(s) {
     else if (along && pc.data.bpm) lean = 3 * Math.sin(Math.PI * (link.now() - pc.data.zero) * pc.data.bpm / 60000);
   }
   else if (resting) { looks = "base downR front beak mug"; hop = Math.floor(s / 1.1) % 2; }
-  else if (!calm.matches && (act = stunt.now(clock))) { }
+  else if (live && pc.data.mood === "sulk") looks = "base downL downR " + (s % 14 > 11.5 ? "turn2" : "nape");
+  else if (!calm.matches && !(live && pc.data.mood === "soft") && (act = stunt.now(clock))) { }
   else if (night && !(live && pc.data.app)) { looks = "nap downL downR shut beak"; hop = Math.floor(s / 1.3) % 2; zs = true; }
   else {
     const day = Math.floor((d - d.getTimezoneOffset() * 60000) / 864e5), eye = ["side", "front", "look"][Math.floor(s / 2.6) % 3];
     looks = ["base downL downR " + eye + " beak", "base front beak book", "base downL downR shades beak", "base front beak pad", "base downL happy beak balloon", "base downR " + eye + " beak mug"][(day * 5 + 2) % 6];
     if (fest) looks = fest.idle.replace("eye", eye).replace(/#/, 1 + Math.floor(s * 1.8) % 2);
+    const feel = live && !(fest && !["soft", "missed"].includes(pc.data.mood)) && s % 30 < 17 && {
+      happy: "base downL downR happy " + (s % 4 < 1.3 ? "caw" : "beak"), grumpy: "base downL downR " + (s % 6 < 4.4 ? "lookDown" : "side") + " beak", sleepy: s % 30 < 4 ? "upR base downL shut caw" : "base downL downR " + (s % 5 < 3.4 ? "shut" : "side") + " beak",
+      missed: "base downL downR " + (s % 7 < 4 ? "side" : "shut") + " beak", soft: "base downL downR " + (s % 9 < 4 ? "happy" : "front") + " beak",
+    }[pc.data.mood];
+    if (feel) looks = feel;
     if (s % 3.7 < .13) looks = looks.replace(/\b(side|front|look)\b/, "shut");
     hop = Math.floor(s / 1.1) % 2;
   }
