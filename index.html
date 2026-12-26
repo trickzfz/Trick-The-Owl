@@ -41,6 +41,9 @@ a:focus-visible,button:focus-visible{outline:2px solid #2FD3B5;outline-offset:3p
 .keys button{min-height:50px;border:2px solid #F2E6CF;background:#15181B;color:#F2E6CF;font:inherit;font-size:15px;cursor:pointer;border-radius:0;display:grid;place-items:center;padding:0;touch-action:manipulation}
 .keys button:active,.keys .hit{background:#2FD3B5;border-color:#2FD3B5;color:#06231D}
 .keys svg{width:24px;height:24px;fill:currentColor;shape-rendering:crispEdges}
+#rest{border-top:2px solid #23282B;padding:16px 0 14px}
+a.go{display:grid;place-items:center;text-decoration:none}
+#restmore{color:#2FD3B5;font-size:14px;min-height:21px;margin:10px 0 0}
 #pray{border-top:2px solid #23282B;padding:14px 0 16px}
 #praywhat{font-size:17px;line-height:1.35;margin:0;font-weight:600;color:#F2E6CF}
 #praymore{color:#2FD3B5;font-size:14px;margin:2px 0 12px}
@@ -106,6 +109,7 @@ h2{font-size:17px;margin:20px 0 6px}
 <button data-w="toggle" id="play" aria-label="Play or pause"><svg viewBox="0 0 12 12"><path id="playicon" d="M3 2h2v8H3zM7 2h2v8H7z"/></svg></button>
 <button data-w="next" aria-label="Next song"><svg viewBox="0 0 12 12"><path d="M8 2h2v8H8zM2 2h1v1h1v1h1v1h1v2H5v1H4v1H3v1H2z"/></svg></button>
 <button data-w="break" id="break">Break</button></div></section>
+<section id="rest" hidden aria-label="Break"><a class="go" id="alarm" href="shortcuts://run-shortcut?name=Trick%20break">14 min break, with alarm</a><p id="restmore"></p></section>
 <section id="pray" hidden aria-label="Prayer times"><p id="praywhat"></p><p id="praymore"></p><ul class="times" id="times"></ul><a class="quiet" id="cal" href="webcal://trickzfz.github.io/Trick-The-Owl/prayer-times.ics">Alert me with the PC off too</a></section>
 <section id="install" hidden><h1>Take me home</h1><ol><li>Tap the Share button in your browser.</li><li>Choose <b>Add to Home Screen</b>. If you see "Open as Web App", leave it on.</li><li>Open me from my new icon.</li></ol></section>
 <section id="ask" hidden><h1>Can I write to you?</h1><p>Tap the button, then choose Allow. I only write when something is done.</p><button class="go" id="allow">Let Trick write to me</button></section>
@@ -169,7 +173,18 @@ $("keys").onclick = async e => {
   b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 250);
   try { await link.ask(b.dataset.w); } catch { say("I could not reach your PC."); setTimeout(() => say(""), 4000); }
 };
-setInterval(() => { pcCard(); prayCard(); }, 1000);
+// The iPhone's own timer rings on silent, a web app cannot. The Shortcut "Trick break" starts it.
+function restCard() {
+  $("rest").hidden = !home; let end = 0; try { end = +localStorage.rest || 0; } catch { }
+  const go = end - Date.now();
+  $("restmore").textContent = go > 0 ? "Back at " + new Date(end).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ". " + left(go) + " left." : go > -6e5 && end ? "Break is over. I saw that." : "Your iPhone rings, even on silent.";
+}
+$("alarm").onclick = () => {
+  try { localStorage.rest = Date.now() + 84e4; } catch { }
+  const d = pc.data || {}; if (paired && pc.on && !(d.end > link.now())) link.ask("break").catch(() => { });
+  restCard();
+};
+restCard(); setInterval(() => { pcCard(); prayCard(); restCard(); }, 1000);
 days.load().then(prayCard).then(() => { if (home) kitchen.load(); });
 const sub = async () => { const r = await Promise.race([ready, new Promise(y => setTimeout(y, 6000, null))]); return r && r.pushManager ? r.pushManager.getSubscription() : null; };
 function ago(at) {
