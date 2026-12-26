@@ -2,7 +2,7 @@
 const kitchen = (() => {
   const DAY = 864e5, el = id => document.getElementById(id);
   const K = { list: [], have: {}, log: [], buy: {}, day: null, meals: 2, people: 2, no: [] };
-  let open = "", quick = false, ranOut = null, chosen = "", book = false, tab = "home", done = new Set(), awake = null, tell = () => { };
+  let open = "", quick = false, ranOut = null, chosen = "", book = false, kind = "All", tab = "home", done = new Set(), awake = null, tell = () => { };
   const make = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter(k => k != null && k !== false)); return n; };
   const press = (cls, text, fn, label) => { const b = make("button", cls, text); b.type = "button"; if (label) b.setAttribute("aria-label", label); b.onclick = fn; return b; };
   const save = () => store.flag("kitchen", K).catch(() => { });
@@ -17,11 +17,11 @@ const kitchen = (() => {
   WORDS.sort((a, b) => b[0].length - a[0].length);
   // "2 ekor ayam" and "chicken 1kg" are both ayam. "cat food fish" is not fish.
   function known(text) {
-    const t = text.toLowerCase().replace(/[\d.,/½]+\s*(kg|g|gram|ml|l|liter|ekor|biji|papan|kotak|paket|pack|packs|tin|botol|ikat|keping|x)?\b/g, " ").replace(/\b(ekor|biji|papan|kotak|paket|botol|ikat)\b/g, " ").replace(/\s+/g, " ").trim();
+    const t = text.toLowerCase().replace(/\b4 sekawan/, "empat sekawan").replace(/[\d.,/½]+\s*(kg|g|gram|ml|l|liter|ekor|biji|papan|kotak|paket|pack|packs|tin|botol|ikat|keping|x)?\b/g, " ").replace(/\b(ekor|biji|papan|kotak|paket|botol|ikat)\b/g, " ").replace(/\s+/g, " ").trim();
     for (const [w, id] of WORDS) if (t === w || t.startsWith(w + " ") && (w === id || w.length > 3) || /^[a-z ]+$/.test(w) && t.endsWith(" " + w) && !/food|makanan|sauce|sos|kiub|cube|oil|sabun|soap/.test(t)) return id;
     return t || text.toLowerCase().trim();
   }
-  const NEVER = /^(kiub|perencah)/;
+  const NEVER = /^(kiub|perencah|peanut butter|roti canai)/;
   const idOf = text => NEVER.test(text.trim().toLowerCase()) ? text.trim().toLowerCase() : known(text);
   const group = id => (PANTRY[id] || [6])[0];
 
@@ -43,7 +43,7 @@ const kitchen = (() => {
     n = n * 6 / need.length;
     if (at(ps[0].id)) n += 20;                                   // the chicken is there
     if (ps.some(p => fresh(p.id) === "soon")) n += 30;           // and it wants to be used
-    if (last != null) n -= target - last < 4 ? 200 : Math.max(0, 70 - 3 * (target - last));
+    if (last != null) n -= target - last < 4 ? 200 : Math.max(0, 95 - 2 * (target - last));
     if (prev && target - prev.key < 3) { const o = dish(prev.r); if (o && o.k === d.k) n -= 22; if (o && parts.get(o.id)[0].id === ps[0].id) n -= 12; }
     if (K.meals === 2 && !d.keep) n -= 35;
     if (d.k === "snek") n -= 40;
@@ -55,7 +55,7 @@ const kitchen = (() => {
   function choose() {
     const t = target();
     if (!K.day || K.day.key !== t) { K.day = { key: t, id: "", skip: [] }; }
-    const ok = d => d && !K.no.includes(d.id) && (!quick || d.m <= 25);
+    const ok = d => d && !d.side && !K.no.includes(d.id) && (!quick || d.m <= 25);
     let now = dish(K.day.id);
     if (ok(now) && !K.day.skip.includes(now.id)) return now;
     const pool = DISHES.filter(ok); if (!pool.length) return DISHES[0];
@@ -128,10 +128,12 @@ const kitchen = (() => {
     box.append(make("div", "pair", press("half", "Something else", () => { K.day.skip.push(d.id); K.day.id = ""; paint(); save(); }), q));
     return box;
   }
+  const kindOf = d => { const m = parts.get(d.id)[0].id; return { nasi: "Nasi", mi: "Mi", snek: "Snek" }[d.k] || (m === "ayam" ? "Ayam" : m === "daging" ? "Daging" : ["ikan", "udang", "sotong", "ketam"].includes(m) ? "Seafood" : "Telur and more"); };
   function shelf() {
     const box = make("section", "book"), b = press("fold", (book ? "Close the book" : "The book, " + DISHES.length + " dishes"), () => { book = !book; paint(); }); b.setAttribute("aria-expanded", book); box.append(b);
     if (!book) return box;
-    const all = DISHES.map(d => [missing(d).length, d]).sort((a, c) => a[0] - c[0] || a[1].n.localeCompare(c[1].n)), none = !Object.keys(K.have).length;
+    box.append(make("div", "chips", ...["All", "Ayam", "Daging", "Seafood", "Telur and more", "Nasi", "Mi", "Snek"].map(t => { const c = press("chip" + (kind === t ? " on" : ""), t, () => { kind = t; paint(); }); c.setAttribute("aria-pressed", kind === t); return c; })));
+    const all = DISHES.filter(d => kind === "All" || kindOf(d) === kind).map(d => [missing(d).length, d]).sort((a, c) => a[0] - c[0] || a[1].n.localeCompare(c[1].n)), none = !Object.keys(K.have).length;
     for (const [n, d] of all) box.append(press("line", make("span", "", make("b", "", d.n), make("small", "", d.d)), () => { open = d.id; done = new Set(); ranOut = null; paint(); scroll(); }), );
     [...box.querySelectorAll(".line")].forEach((r, i) => r.append(make("i", !none && !all[i][0] ? "ok" : "", none ? mins(all[i][1].m) : all[i][0] ? all[i][0] + " to buy" : "ready")));
     return box;
@@ -164,8 +166,8 @@ const kitchen = (() => {
     box.append(make("h2", "", "How"));
     const ol = make("ol", "steps"); d.s.forEach((t, i) => { const b = press("step" + (done.has(i) ? " done" : ""), t, () => { done.has(i) ? done.delete(i) : done.add(i); b.classList.toggle("done"); b.setAttribute("aria-pressed", done.has(i)); }); b.setAttribute("aria-pressed", done.has(i)); ol.append(make("li", "", b)); }); box.append(ol);
     box.append(make("p", "tip", "\u201C" + d.t + "\u201D"));
-    if (CHENOM[d.id]) { const a = make("a", "quiet", "How Che Nom makes it"); a.href = "https://resepichenom.com/" + CHENOM[d.id]; a.target = "_blank"; a.rel = "noopener"; box.append(a); }
-    box.append(press("go", "I cooked it", () => { K.log.push({ r: d.id, key: day() }); K.log = K.log.slice(-60); if (K.day && K.day.id === d.id) K.day.id = ""; ranOut = true; cheer(); paint(); scroll(); save(); }));
+    if (CHENOM[d.id] || COOKPAD[d.id]) { const nom = CHENOM[d.id], a = make("a", "quiet", nom ? "How Che Nom makes it" : "How a home cook on Cookpad makes it"); a.href = nom ? "https://resepichenom.com/" + nom : "https://cookpad.com/my/recipes/" + COOKPAD[d.id]; a.target = "_blank"; a.rel = "noopener"; box.append(a); }
+    box.append(press("go", "I cooked it", () => { K.log.push({ r: d.id, key: day() }); K.log = K.log.slice(-120); if (K.day && K.day.id === d.id) K.day.id = ""; ranOut = true; cheer(); paint(); scroll(); save(); }));
     const off = K.no.includes(d.id); box.append(press("quiet", off ? "Suggest this again" : "Never suggest this", () => { off ? K.no.splice(K.no.indexOf(d.id), 1) : K.no.push(d.id); paint(); save(); }));
     return box;
   }
