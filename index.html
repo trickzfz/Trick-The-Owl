@@ -49,6 +49,49 @@ a:focus-visible,button:focus-visible{outline:2px solid #2FD3B5;outline-offset:3p
 .times b{display:block;color:#F2E6CF;font-size:15px;font-weight:600}
 .times .gone b{color:#A9A190}
 .times .next{border-color:#2FD3B5;color:#2FD3B5}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 18px;border-bottom:2px solid #23282B}
+#tabs button{min-height:48px;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;background:none;color:#A9A190;font:inherit;font-size:16px;cursor:pointer;padding:0;touch-action:manipulation}
+#tabs [aria-pressed=true]{color:#F2E6CF;border-color:#2FD3B5}
+h2{font-size:17px;margin:20px 0 6px}
+.name{font-size:24px;line-height:1.25;font-weight:600;color:#FFCB52;margin:2px 0 4px}
+.sub{margin-bottom:12px}.need{color:#F2E6CF;font-weight:600;margin-bottom:12px}.tiny{font-size:14px;color:#A9A190;margin:14px 0 6px}
+.plain,.half{background:none;border:2px solid #F2E6CF;color:#F2E6CF;clip-path:none}
+.plain{margin-bottom:10px}.plain:active,.half:active{background:#23282B}
+.half{min-height:48px;font:inherit;font-size:15px;line-height:1.25;cursor:pointer;padding:6px 8px;touch-action:manipulation}
+.half.on{background:#2FD3B5;border-color:#2FD3B5;color:#06231D}
+.pair{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin:10px 0 22px}
+.fold{display:block;width:100%;min-height:52px;text-align:left;border:0;border-top:2px solid #23282B;background:none;color:#2FD3B5;font:inherit;cursor:pointer;padding:0}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;border:0;border-top:2px solid #23282B;background:none;color:#F2E6CF;font:inherit;text-align:left;cursor:pointer}
+.line b{display:block;line-height:1.3}.line small,.ings small{display:block;font-size:14px;font-weight:400;line-height:1.35;color:#A9A190}
+.line i{font-style:normal;font-weight:400;font-size:14px;color:#A9A190;white-space:nowrap}.line .ok{color:#2FD3B5}
+.seg{display:flex;margin-bottom:10px;border:2px solid #3A4147}
+.seg button{flex:1 1 auto;min-height:44px;border:0;background:none;color:#D8CDB8;font:inherit;font-size:14px;cursor:pointer;padding:0 6px;touch-action:manipulation}
+.seg .on{background:#F2E6CF;color:#15181B}
+.ings{list-style:none;padding:0;margin:16px 0}
+.ings li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:2px solid #23282B;font-weight:400;color:#D8CDB8;margin:0}
+.ings b{white-space:nowrap;font-weight:600;color:#F2E6CF}.ings .have>span::before,.ings li>span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:12px;border:2px solid #A9A190;vertical-align:1px}
+.ings .have>span::before,.ings .swap>span::before{background:#2FD3B5;border-color:#2FD3B5}.ings .miss>span::before{border-color:#FFCB52}
+.ings .opt>span::before,.ings .skip>span::before{border-color:#4A5157}
+.ings small{margin-left:22px}.ings .miss>span{color:#FFCB52}
+.steps{padding:0;list-style:none;counter-reset:s;margin:0 0 16px}.steps li{margin:0;counter-increment:s}
+.step{display:block;width:100%;text-align:left;border:0;border-top:2px solid #23282B;background:none;color:#F2E6CF;font:inherit;font-size:17px;font-weight:400;line-height:1.5;padding:12px 0 12px 34px;cursor:pointer;position:relative}
+.step::before{content:counter(s);position:absolute;left:0;color:#2FD3B5;font-weight:600}
+.step.done{color:#8F8878}.step.done::before{content:"\2713"}
+.tip{color:#2FD3B5}.recipe>.quiet,.shop>.quiet{display:inline-flex;align-items:center;margin-right:20px}.recipe>.go{margin:8px 0}
+.add{display:grid;grid-template-columns:1fr auto;margin:0 0 14px}
+.add input{min-width:0;min-height:52px;border:2px solid #F2E6CF;border-right:0;border-radius:0;background:#15181B;color:#F2E6CF;font:inherit;font-weight:400;padding:0 12px;-webkit-appearance:none}
+.add input::placeholder{color:#8F8878}.add input:focus{outline:0;border-color:#2FD3B5}
+.add button{min-width:72px;border:0;background:#FFCB52;color:#1A1608;font:inherit;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{min-height:44px;border:2px solid #4A5157;background:none;color:#F2E6CF;font:inherit;font-size:15px;font-weight:400;padding:4px 12px;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
+.chip.soon{border-color:#FFCB52;color:#FFCB52}.chip.old{border-color:#F0604D;color:#FF8B7A}.chip.on{background:#2FD3B5;border-color:#2FD3B5;color:#06231D}
+.card{flex:1 0 100%;padding:12px 0 4px}.card p{margin-bottom:10px}.acts{display:flex;flex-wrap:wrap;gap:8px}.acts .half{flex:1 1 auto}
+.buy{list-style:none;padding:0;margin:0}.buy li{display:flex;border-top:2px solid #23282B;margin:0}
+.tick{flex:1;min-width:0;display:flex;align-items:center;gap:14px;min-height:52px;border:0;background:none;color:#F2E6CF;font:inherit;font-size:17px;text-align:left;cursor:pointer;padding:6px 0;touch-action:manipulation}
+.tick span{overflow-wrap:anywhere}.box{flex:none;width:22px;height:22px;border:2px solid #F2E6CF}
+.tick.done{color:#8F8878}.tick.done span{text-decoration:line-through}.tick.done .box{background:#2FD3B5;border-color:#2FD3B5}
+.x{width:48px;border:0;background:none;color:#A9A190;font:inherit;font-size:20px;cursor:pointer;padding:0}
+#athome{border-top:2px solid #23282B;margin-top:22px;padding-top:18px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -56,6 +99,8 @@ a:focus-visible,button:focus-visible{outline:2px solid #2FD3B5;outline-offset:3p
 <button id="stage" aria-label="Trick the owl. Tap to change his mood"><canvas id="c" width="390" height="330"></canvas></button>
 <main>
 <div id="mood" aria-live="polite"></div>
+<nav id="tabs" hidden aria-label="Rooms"><button id="t-home">Trick</button><button id="t-cook">Cook</button><button id="t-shop">Shop</button></nav>
+<div id="cook" hidden></div><div id="shop" hidden></div><div id="den">
 <section id="pc" hidden aria-label="Your PC"><p id="pcwhat"></p><p id="pcmore"></p><div class="keys" id="keys">
 <button data-w="previous" aria-label="Previous song"><svg viewBox="0 0 12 12"><path d="M2 2h2v8H2zM9 2h1v8H9V9H8V8H7V7H6V5h1V4h1V3h1z"/></svg></button>
 <button data-w="toggle" id="play" aria-label="Play or pause"><svg viewBox="0 0 12 12"><path id="playicon" d="M3 2h2v8H3zM7 2h2v8H7z"/></svg></button>
@@ -67,12 +112,15 @@ a:focus-visible,button:focus-visible{outline:2px solid #2FD3B5;outline-offset:3p
 <section id="link" hidden><h1>Almost there</h1><p>Copy my link code and give it to your PC. It only works together with the key on that PC.</p><button class="go" id="copy">Copy link code</button><button class="quiet" id="later" hidden>I already did this</button></section>
 <section id="news" hidden><h1>What I told you</h1><div id="list"></div><div class="foot"><button class="quiet" id="clear">Clear</button><button class="quiet" id="again">Link code</button></div></section>
 <section id="blocked" hidden><h1>I am not allowed to write</h1><p>Open Settings, then Notifications, then Trick, and turn on Allow Notifications.</p></section>
+</div>
 <div id="say" role="status"></div>
 </main>
 <script src="store.js"></script>
 <script src="days.js"></script>
 <script src="link.js"></script>
 <script src="shows.js"></script>
+<script src="recipes.js"></script>
+<script src="kitchen.js"></script>
 <script src="owl.js"></script>
 <script>
 const KEY = "BOCxCJwLbcobQz7-MbcFZkJjgmrE3-UnavBWCyl-Vk56mdKeioSJPNJfzk5a7TKGu4v6AbfWr0PDZGScAE4yW6A";
@@ -122,7 +170,7 @@ $("keys").onclick = async e => {
   try { await link.ask(b.dataset.w); } catch { say("I could not reach your PC."); setTimeout(() => say(""), 4000); }
 };
 setInterval(() => { pcCard(); prayCard(); }, 1000);
-days.load().then(prayCard);
+days.load().then(prayCard).then(() => { if (home) kitchen.load(); });
 const sub = async () => { const r = await Promise.race([ready, new Promise(y => setTimeout(y, 6000, null))]); return r && r.pushManager ? r.pushManager.getSubscription() : null; };
 function ago(at) {
   const m = Math.round((Date.now() - at) / 60000);
