@@ -76,7 +76,7 @@ function pose(s) {
   else if (m === "sad") { looks = "base downL downR shut " + open + " tear" + (1 + Math.floor(s * 1.3) % 2); lean = 3 * Math.sin(Math.PI * b / 4); cloud = true; }
   else if (room === "talk") {
     const st = talk.pose;
-    looks = "base downL downR " + (st === "say" ? "front " + (Math.sin(s * 14) > 0 ? "caw" : "beak") : st === "wake" ? (s % 5 < 3.4 ? "shut" : "lookDown") + " beak" : st === "think" ? (s % 4 < 3 ? "look" : "side") + " beak" : (s % 3.7 < .13 ? "shut" : s % 11 > 9 ? "side" : "front") + " beak");
+    looks = "base downL downR " + (st === "say" ? "front " + (Math.sin(s * 14) > 0 ? "caw" : "beak") : st === "look" ? (s % 1.6 < .8 ? "side" : "front") + " beak lens sleuth" : st === "wake" ? (s % 5 < 3.4 ? "shut" : "lookDown") + " beak" : st === "think" ? (s % 4 < 3 ? "look" : "side") + " beak" : (s % 3.7 < .13 ? "shut" : s % 11 > 9 ? "side" : "front") + " beak");
     hop = st === "say" ? Math.round(Math.max(0, Math.sin(s * 14))) : Math.floor(s / 1.1) % 2; notes = notes && !st;
   }
   else if (room) {
