@@ -82,6 +82,25 @@ const link = (() => {
         });
       } catch (e) { drop(); throw e; }
     },
+    // What the PC sent. It lies in the mailbox in locked pieces until this phone has all of them, then the mailbox is emptied.
+    box(fn) {
+      let busy = false, again = false;
+      const look = async () => { if (busy) { again = true; return; } busy = true; do { again = false; try { const d = await (await fetch(mail.u + "/rooms/" + mail.r + "/photo/box.json")).json(), l = []; for (const k in d || {}) try { const a = await unlock(d[k]); if (a.id === k && /^[a-z0-9]{16}$/.test(k) && a.n > 0 && a.n < 400 && a.size > 0 && a.size <= 45e6) l.push({ ...a, s: d[k].s }); } catch { } if (l.length) await fn(l.sort((a, b) => a.s - b.s)); } catch { } } while (again); busy = false; };
+      const e = new EventSource(mail.u + "/rooms/" + mail.r + "/photo/box.json"), news = m => { try { if (JSON.parse(m.data).data) look(); } catch { } };
+      e.addEventListener("put", news); e.addEventListener("patch", news); return () => e.close();
+    },
+    async grab(a, step) {
+      const all = new Uint8Array(a.size), part = 180 * 1024; let next = 0, ok = 0;
+      const one = async i => {
+        const r = await fetch(mail.u + "/rooms/" + mail.r + "/photo/" + a.id + "/" + i + ".json"); if (!r.ok) throw new Error("mailbox " + r.status); const d = await r.json(); if (!d || !d.c) throw new Error("a piece is missing");
+        const raw = bin(d.c), p = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.subarray(0, 12) }, key, raw.subarray(12)));
+        if (new TextDecoder().decode(p.subarray(0, 22)) !== a.id + "|" + String(i).padStart(5, "0") || i * part + p.length - 22 > a.size) throw new Error("a piece is wrong"); all.set(p.subarray(22), i * part);
+      };
+      await Promise.all([0, 1, 2, 3].map(async () => { while (next < a.n) { const i = next++; for (let go = 0; ; go++) try { await one(i); break; } catch (e) { if (go > 2 || e.message.startsWith("a piece")) throw e; await new Promise(y => setTimeout(y, 700)); } step(++ok / a.n); } }));
+      if (Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", all)), b => b.toString(16).padStart(2, "0")).join("") !== a.hash) throw new Error("a piece is wrong");
+      return new Blob([all], { type: a.type });
+    },
+    toss: id => Promise.all([put(mail.r + "/photo/box/" + id, null), put(mail.r + "/photo/" + id, null)]).catch(() => { }),
     wipe: () => put(mail.r + "/talk", null).catch(() => { }),
   };
 })();

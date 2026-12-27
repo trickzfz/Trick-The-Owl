@@ -21,5 +21,6 @@ const store = (() => {
     },
     clear: () => run("alerts", "readwrite", s => s.clear()),
     flag: (k, v) => v === undefined ? run("flags", "readonly", s => s.get(k)).catch(() => false) : run("flags", "readwrite", s => s.put(v, k)),
+    drop: k => run("flags", "readwrite", s => s.delete(k)).catch(() => { }),
   };
 })();

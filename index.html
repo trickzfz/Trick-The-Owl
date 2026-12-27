@@ -110,7 +110,7 @@ body.chat #stage{max-width:270px}body.chat #mood{display:none}body.chat main{dis
 #talk form button{min-width:76px;border:0;background:#FFCB52;color:#1A1608;font:inherit;cursor:pointer}#talk form button:disabled{background:#4A5157;color:#A9A190}
 #talk form #pic{min-width:52px;display:grid;place-items:center;background:#15181B;color:#F2E6CF;border:2px solid #F2E6CF;border-right:0;padding:0}#talk form #pic:active{background:#2FD3B5;color:#06231D}#talk form #pic:disabled{background:#15181B;color:#4A5157}
 #pic svg{width:28px;height:24px;fill:currentColor;shape-rendering:crispEdges}
-.said.pic{padding:6px}.said.pic img{display:block;max-width:100%;max-height:220px;height:auto;margin-bottom:4px}.said.pic span{display:block;padding:0 7px 3px}
+.said.pic{padding:6px}.said.pic img{display:block;max-width:100%;max-height:220px;height:auto;margin-bottom:4px}.said.pic span{display:block;padding:0 7px 3px;overflow-wrap:anywhere}.said.pic .tiny{color:#6A6253;font-size:.8em;margin-top:-4px}.said.pic .keep{display:block;width:100%;min-height:44px;margin-top:6px;border:0;background:#2FD3B5;color:#06231D;font:inherit;cursor:pointer}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -152,7 +152,7 @@ const say = t => { $("say").textContent = t; };
 let ready = null;
 if ("serviceWorker" in navigator) {
   ready = navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).catch(() => null);
-  navigator.serviceWorker.addEventListener("message", () => { cheer(); show(); });
+  navigator.serviceWorker.addEventListener("message", e => { if (e.data === "talk") return kitchen.go("talk"); cheer(); show(); });
 }
 const LOOK = { metal: "headbanging", sad: "a little sad", chill: "chill", hiphop: "hip-hop", dance: "dancing" }, DO = { clay: "Blender is open", bricks: "Building in Roblox Studio", game: "You are gaming", laptop: "Writing code", watch: "Movie time" };
 const left = ms => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };

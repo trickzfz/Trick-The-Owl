@@ -240,6 +240,7 @@ const kitchen = (() => {
     async load() {
       const k = await store.flag("kitchen"); if (k && typeof k === "object") Object.assign(K, k);
       try { const [t, w] = (localStorage.tab || "").split(" "); if (["talk", "cook", "shop"].includes(t) && Date.now() - w < 36e5) tab = t; } catch { }
+      if (location.hash === "#talk") { tab = "talk"; history.replaceState(null, "", "./"); }
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
       for (const t of ["home", "talk", "cook", "shop"]) el("t-" + t).onclick = () => { if (t === "cook" && tab === "cook") open = ""; go(t); };
       document.addEventListener("visibilitychange", () => { awake = null; if (!document.hidden) paint(); });
