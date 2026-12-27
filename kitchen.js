@@ -213,7 +213,8 @@ const kitchen = (() => {
     }
     box.append(h); return box;
   }
-  const scroll = () => { const y = el("tabs").getBoundingClientRect().top + scrollY - 8; if (scrollY > y) window.scrollTo(0, y); };
+  // To the start of the room. The tabs stick to the top, so the line above them tells where they belong.
+  const scroll = () => { const y = el("tabs").previousElementSibling.getBoundingClientRect().bottom + scrollY + 14 - (parseFloat(getComputedStyle(el("tabs")).top) || 0); if (scrollY > y) window.scrollTo(0, y); };
   function paint() {
     const keep = document.activeElement && document.activeElement.id === "additem" ? el("additem").value : null;
     el("cook").hidden = tab !== "cook"; el("shop").hidden = tab !== "shop"; el("den").hidden = tab !== "home"; talk.show(tab === "talk");
@@ -228,7 +229,10 @@ const kitchen = (() => {
     const need = tab === "cook" && open && !ranOut && !document.hidden;
     try { if (need && !awake) { awake = await navigator.wakeLock.request("screen"); awake.addEventListener("release", () => { awake = null; }); } else if (!need && awake) { await awake.release(); awake = null; } } catch { awake = null; }
   }
-  function go(t) { tab = t; if (t !== "shop") picking = false; try { localStorage.tab = t + " " + Date.now(); } catch { } paint(); }
+  function go(t) { tab = t; if (t !== "shop") picking = false; try { localStorage.tab = t + " " + Date.now(); } catch { } paint();
+    // You may come from far down a long chat. Every room starts at its beginning, the chat at its newest line.
+    if (t === "talk") requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight)); else window.scrollTo(0, 0);
+  }
   return {
     K, go, paint, choose, known: idOf, want, tick, missing: id => missing(dish(id)), state,
     // For the owl: he wears the hat here, and stirs when a recipe is open.

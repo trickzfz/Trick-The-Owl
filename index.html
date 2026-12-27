@@ -52,7 +52,9 @@ a.go{display:grid;place-items:center;text-decoration:none}
 .times b{display:block;color:#F2E6CF;font-size:15px;font-weight:600}
 .times .gone b{color:#A9A190}
 .times .next{border-color:#2FD3B5;color:#2FD3B5}
-#tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 18px;border-bottom:2px solid #23282B}
+/* The rooms stay in sight, however long the page is. The strip above them keeps the clock of the phone readable. */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#0D0F10;z-index:6}
+#tabs{position:sticky;top:env(safe-area-inset-top);z-index:5;display:grid;grid-template-columns:repeat(4,1fr);margin:0 -20px 18px;padding:0 20px;background:#0D0F10;border-bottom:2px solid #23282B}
 #tabs button{min-height:48px;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;background:none;color:#A9A190;font:inherit;font-size:16px;cursor:pointer;padding:0;touch-action:manipulation}
 #tabs [aria-pressed=true]{color:#F2E6CF;border-color:#2FD3B5}
 h2{font-size:17px;margin:20px 0 6px}
@@ -94,7 +96,7 @@ h2{font-size:17px;margin:20px 0 6px}
 .tick span{overflow-wrap:anywhere}.box{flex:none;width:22px;height:22px;border:2px solid #F2E6CF}
 .tick.done{color:#8F8878}.tick.done span{text-decoration:line-through}.tick.done .box{background:#2FD3B5;border-color:#2FD3B5}
 .x{width:48px;border:0;background:none;color:#A9A190;font:inherit;font-size:20px;cursor:pointer;padding:0}
-#athome{border-top:2px solid #23282B;margin-top:22px;padding-top:18px}
+#athome{scroll-margin-top:calc(env(safe-area-inset-top) + 58px);border-top:2px solid #23282B;margin-top:22px;padding-top:18px}
 body.chat #stage{max-width:270px}body.chat #mood{display:none}body.chat main{display:flex;flex-direction:column;padding-bottom:0}body.chat #say{display:none}
 #talk{flex:1;display:flex;flex-direction:column}
 #lines{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding-bottom:12px}
