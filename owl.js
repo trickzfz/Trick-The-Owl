@@ -74,6 +74,11 @@ function pose(s) {
   else if (m === "hip-hop") { looks = (Math.floor(w / 4) % 2 ? "upL base downR" : "upR base downL") + " shades " + open; lean = 6 * side * (1 - hit); hop = 3 * hit; }
   else if (m === "chill") { looks = "base downL downR shut " + open; lean = 4 * Math.sin(Math.PI * b / 2); hop = 1.5 * hit; }
   else if (m === "sad") { looks = "base downL downR shut " + open + " tear" + (1 + Math.floor(s * 1.3) % 2); lean = 3 * Math.sin(Math.PI * b / 4); cloud = true; }
+  else if (room === "talk") {
+    const st = talk.pose;
+    looks = "base downL downR " + (st === "say" ? "front " + (Math.sin(s * 14) > 0 ? "caw" : "beak") : st === "wake" ? (s % 5 < 3.4 ? "shut" : "lookDown") + " beak" : st === "think" ? (s % 4 < 3 ? "look" : "side") + " beak" : (s % 3.7 < .13 ? "shut" : s % 11 > 9 ? "side" : "front") + " beak");
+    hop = st === "say" ? Math.round(Math.max(0, Math.sin(s * 14))) : Math.floor(s / 1.1) % 2; notes = notes && !st;
+  }
   else if (room) {
     const slow = Math.floor(s * 2.2) % 2, wink = s % 3.7 < .13;
     looks = room === "stir" ? "base downL " + (wink ? "shut" : s % 9 > 7 ? "happy" : "lookDown") + " beak pot" + (1 + slow) + " chef" : room === "shop" ? "base downL " + (wink ? "shut" : ["front", "side", "front", "look"][Math.floor(s / 2.6) % 4]) + " beak basket" : "base downL " + (s % 8 > 6.4 ? "happy caw" : "happy beak") + " pan chef";

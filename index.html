@@ -52,7 +52,7 @@ a.go{display:grid;place-items:center;text-decoration:none}
 .times b{display:block;color:#F2E6CF;font-size:15px;font-weight:600}
 .times .gone b{color:#A9A190}
 .times .next{border-color:#2FD3B5;color:#2FD3B5}
-#tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 18px;border-bottom:2px solid #23282B}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 18px;border-bottom:2px solid #23282B}
 #tabs button{min-height:48px;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;background:none;color:#A9A190;font:inherit;font-size:16px;cursor:pointer;padding:0;touch-action:manipulation}
 #tabs [aria-pressed=true]{color:#F2E6CF;border-color:#2FD3B5}
 h2{font-size:17px;margin:20px 0 6px}
@@ -95,6 +95,17 @@ h2{font-size:17px;margin:20px 0 6px}
 .tick.done{color:#8F8878}.tick.done span{text-decoration:line-through}.tick.done .box{background:#2FD3B5;border-color:#2FD3B5}
 .x{width:48px;border:0;background:none;color:#A9A190;font:inherit;font-size:20px;cursor:pointer;padding:0}
 #athome{border-top:2px solid #23282B;margin-top:22px;padding-top:18px}
+body.chat #stage{max-width:270px}body.chat #mood{display:none}body.chat main{display:flex;flex-direction:column;padding-bottom:0}body.chat #say{display:none}
+#talk{flex:1;display:flex;flex-direction:column}
+#lines{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding-bottom:12px}
+.day{align-self:center;font-size:13px;color:#2FD3B5;margin:8px 0 6px}
+.said{max-width:86%;padding:9px 13px 10px;font-weight:400;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;-webkit-user-select:text;margin-bottom:6px;clip-path:polygon(3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px),0 3px,3px 3px)}
+.said.his{align-self:flex-start;background:#F2E6CF;color:#15181B}.said.mine{align-self:flex-end;background:#2A3034;color:#F2E6CF}
+.said.dots{min-width:58px}.said.note{background:none;color:#A9A190;padding:2px 0;align-self:center;text-align:center;font-size:14px}
+#talk form{position:sticky;bottom:0;display:grid;grid-template-columns:1fr auto;background:#0D0F10;padding:8px 0 calc(12px + env(safe-area-inset-bottom))}
+#talk input{min-width:0;min-height:52px;border:2px solid #F2E6CF;border-right:0;border-radius:0;background:#15181B;color:#F2E6CF;font:inherit;font-weight:400;padding:0 12px;-webkit-appearance:none}
+#talk input::placeholder{color:#8F8878}#talk input:focus{outline:0;border-color:#2FD3B5}
+#talk form button{min-width:76px;border:0;background:#FFCB52;color:#1A1608;font:inherit;cursor:pointer}#talk form button:disabled{background:#4A5157;color:#A9A190}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -102,8 +113,8 @@ h2{font-size:17px;margin:20px 0 6px}
 <button id="stage" aria-label="Trick the owl. Tap to change his mood"><canvas id="c" width="390" height="330"></canvas></button>
 <main>
 <div id="mood" aria-live="polite"></div>
-<nav id="tabs" hidden aria-label="Rooms"><button id="t-home">Trick</button><button id="t-cook">Cook</button><button id="t-shop">Shop</button></nav>
-<div id="cook" hidden></div><div id="shop" hidden></div><div id="den">
+<nav id="tabs" hidden aria-label="Rooms"><button id="t-home">Trick</button><button id="t-talk">Talk</button><button id="t-cook">Cook</button><button id="t-shop">Shop</button></nav>
+<div id="talk" hidden><div id="lines" role="log" aria-live="polite"></div><form id="sayit"><input id="word" maxlength="600" enterkeyhint="send" autocomplete="off" aria-label="Say something to Trick" placeholder="Say something..."><button>Send</button></form></div><div id="cook" hidden></div><div id="shop" hidden></div><div id="den">
 <section id="pc" hidden aria-label="Your PC"><p id="pcwhat"></p><p id="pcmore"></p><div class="keys" id="keys">
 <button data-w="previous" aria-label="Previous song"><svg viewBox="0 0 12 12"><path d="M2 2h2v8H2zM9 2h1v8H9V9H8V8H7V7H6V5h1V4h1V3h1z"/></svg></button>
 <button data-w="toggle" id="play" aria-label="Play or pause"><svg viewBox="0 0 12 12"><path id="playicon" d="M3 2h2v8H3zM7 2h2v8H7z"/></svg></button>
@@ -122,6 +133,7 @@ h2{font-size:17px;margin:20px 0 6px}
 <script src="store.js"></script>
 <script src="days.js"></script>
 <script src="link.js"></script>
+<script src="talk.js"></script>
 <script src="shows.js"></script>
 <script src="recipes.js"></script>
 <script src="kitchen.js"></script>
@@ -184,8 +196,8 @@ $("alarm").onclick = () => {
   const d = pc.data || {}; if (paired && pc.on && !(d.end > link.now())) link.ask("break").catch(() => { });
   restCard();
 };
-restCard(); setInterval(() => { pcCard(); prayCard(); restCard(); }, 1000);
-days.load().then(prayCard).then(() => { if (home) kitchen.load(); });
+restCard(); setInterval(() => { pcCard(); prayCard(); restCard(); talk.news(); }, 1000);
+days.load().then(prayCard).then(() => { if (home) { kitchen.load(); talk.load(); } });
 const sub = async () => { const r = await Promise.race([ready, new Promise(y => setTimeout(y, 6000, null))]); return r && r.pushManager ? r.pushManager.getSubscription() : null; };
 function ago(at) {
   const m = Math.round((Date.now() - at) / 60000);

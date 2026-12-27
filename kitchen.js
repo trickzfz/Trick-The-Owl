@@ -216,9 +216,9 @@ const kitchen = (() => {
   const scroll = () => { const y = el("tabs").getBoundingClientRect().top + scrollY - 8; if (scrollY > y) window.scrollTo(0, y); };
   function paint() {
     const keep = document.activeElement && document.activeElement.id === "additem" ? el("additem").value : null;
-    el("cook").hidden = tab !== "cook"; el("shop").hidden = tab !== "shop"; el("den").hidden = tab !== "home";
+    el("cook").hidden = tab !== "cook"; el("shop").hidden = tab !== "shop"; el("den").hidden = tab !== "home"; talk.show(tab === "talk");
     const n = K.list.filter(i => !i.done).length; el("t-shop").textContent = n ? "Shop " + n : "Shop";
-    for (const t of ["home", "cook", "shop"]) el("t-" + t).setAttribute("aria-pressed", tab === t);
+    for (const t of ["home", "talk", "cook", "shop"]) el("t-" + t).setAttribute("aria-pressed", tab === t);
     if (tab === "cook") el("cook").replaceChildren(...(open ? [recipe(dish(open))] : [suggestion(), shelf()]));
     if (tab === "shop") { el("shop").replaceChildren(shopping()); if (keep) el("additem").value = keep; }
     light();
@@ -235,9 +235,9 @@ const kitchen = (() => {
     get mode() { return tab === "cook" ? open && !ranOut ? "stir" : "cook" : tab; },
     async load() {
       const k = await store.flag("kitchen"); if (k && typeof k === "object") Object.assign(K, k);
-      try { const [t, w] = (localStorage.tab || "").split(" "); if (["cook", "shop"].includes(t) && Date.now() - w < 36e5) tab = t; } catch { }
+      try { const [t, w] = (localStorage.tab || "").split(" "); if (["talk", "cook", "shop"].includes(t) && Date.now() - w < 36e5) tab = t; } catch { }
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
-      for (const t of ["home", "cook", "shop"]) el("t-" + t).onclick = () => { if (t === "cook" && tab === "cook") open = ""; go(t); };
+      for (const t of ["home", "talk", "cook", "shop"]) el("t-" + t).onclick = () => { if (t === "cook" && tab === "cook") open = ""; go(t); };
       document.addEventListener("visibilitychange", () => { awake = null; if (!document.hidden) paint(); });
       el("tabs").hidden = false; paint();
     },

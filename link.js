@@ -16,6 +16,11 @@ const link = (() => {
     const raw = bin(d.c), text = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, key, raw.slice(12));
     return JSON.parse(new TextDecoder().decode(text));
   }
+  async function lock(o) {
+    const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(o))));
+    let s = ""; for (const x of [...iv, ...c]) s += String.fromCharCode(x);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
   async function take(d) {
     if (!d || !d.c) return;
     try { pc.data = await unlock(d); seen = d.s; check(); } catch { }
@@ -39,10 +44,19 @@ const link = (() => {
     async start(fn) {
       tell = fn; const m = await store.flag("mail");
       if (!m) return false;
-      if (!mail || mail.r !== m.r || mail.k !== m.k) { close(); mail = m; key = await crypto.subtle.importKey("raw", bin(m.k), "AES-GCM", false, ["decrypt"]); pc.data = null; }
+      if (!mail || mail.r !== m.r || mail.k !== m.k) { close(); mail = m; key = await crypto.subtle.importKey("raw", bin(m.k), "AES-GCM", false, ["encrypt", "decrypt"]); pc.data = null; }
       open(); return true;
     },
     ask: w => put(mail.w + "/ask", { w, at: stamp }),
     now: () => Date.now() + pc.skew,
+    // Talking to him. Both ways it is locked, and it only lies in the mailbox until it is read.
+    get tied() { return !!key; },
+    tell: async o => put(mail.r + "/talk/q", { c: await lock(o), s: stamp }),
+    hear(fn) {
+      const e = new EventSource(mail.u + "/rooms/" + mail.r + "/talk/a.json");
+      e.addEventListener("put", async m => { const d = JSON.parse(m.data).data; if (d && d.c) try { fn(await unlock(d)); } catch { } });
+      return () => e.close();
+    },
+    wipe: () => put(mail.r + "/talk", null).catch(() => { }),
   };
 })();
