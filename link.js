@@ -53,6 +53,7 @@ const link = (() => {
     },
     ask: w => put(mail.w + "/ask", { w, at: stamp }),
     now: () => Date.now() + pc.skew,
+    get place() { return mail ? mail.u + "/rooms/" + mail.w + "/apps/at.json" : ""; },
     refreshed: at => put(mail.w + "/apps/at", at || stamp),
     // Talking to him. Both ways it is locked, and it only lies in the mailbox until it is read.
     get tied() { return !!key; },

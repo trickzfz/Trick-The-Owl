@@ -26,5 +26,8 @@ const apps = (() => {
     catch { say("I could not reach the mailbox. Try again."); setTimeout(() => say(""), 4000); }
     busy = false; draw();
   }
-  return { data: box, take, draw, left, start() { $("appsok").onclick = () => send(0); $("appsno").onclick = () => was && send(was); draw(); } };
+  return { data: box, take, draw, left, start() { $("appsok").onclick = () => send(0); $("appsno").onclick = () => was && send(was);
+    // The Shortcut writes the date into the mailbox by itself. The address is private, so it only goes to this phone's clipboard.
+    $("appslink").onclick = async () => { const b = $("appslink"), t = b.textContent; try { await navigator.clipboard.writeText(link.place); b.textContent = "Copied. Keep it private"; } catch { b.textContent = "Could not copy"; } setTimeout(() => { b.textContent = t; }, 4000); };
+    draw(); } };
 })();
