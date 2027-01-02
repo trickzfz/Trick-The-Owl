@@ -47,6 +47,12 @@ a.go{display:grid;place-items:center;text-decoration:none}
 #pray{border-top:2px solid #23282B;padding:14px 0 16px}
 #praywhat{font-size:17px;line-height:1.35;margin:0;font-weight:600;color:#F2E6CF}
 #praymore{color:#2FD3B5;font-size:14px;margin:2px 0 12px}
+#apps{border-top:2px solid #23282B;padding:14px 0 12px}
+#appswhat{font-size:17px;line-height:1.35;margin:0;font-weight:600;color:#F2E6CF}
+#appsmore{color:#2FD3B5;font-size:14px;margin:2px 0 12px}#apps.soon #appsmore{color:#FFCB52}#apps.over #appsmore{color:#FF8B7A}
+#appsbar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px}#appsbar i{height:12px;border:2px solid #3A4147}
+#appsbar .on{background:#2FD3B5;border-color:#2FD3B5}#apps.soon #appsbar .on{background:#FFCB52;border-color:#FFCB52}
+#appsok{width:100%}#appsok:disabled{opacity:.5}
 .times{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;list-style:none;padding:0;margin:0}
 .times li{margin:0;text-align:center;padding:7px 0 8px;border:2px solid transparent;font-size:12px;line-height:1.35;color:#A9A190}
 .times b{display:block;color:#F2E6CF;font-size:15px;font-weight:600}
@@ -127,6 +133,7 @@ body.chat #stage{max-width:270px}body.chat #mood{display:none}body.chat main{dis
 <button data-w="break" id="break">Break</button></div></section>
 <section id="rest" hidden aria-label="Break"><a class="go" id="alarm" href="shortcuts://run-shortcut?name=Trick%20break">14 min break, with alarm</a><p id="restmore"></p></section>
 <section id="pray" hidden aria-label="Prayer times"><p id="praywhat"></p><p id="praymore"></p><ul class="times" id="times"></ul><a class="quiet" id="cal" href="webcal://trickzfz.github.io/Trick-The-Owl/prayer-times.ics">Alert me with the PC off too</a></section>
+<section id="apps" hidden aria-label="iPhone apps"><p id="appswhat"></p><p id="appsmore"></p><div id="appsbar" aria-hidden="true"></div><button class="half" id="appsok">I refreshed</button><button class="quiet" id="appsno" hidden>Not yet, undo</button></section>
 <section id="install" hidden><h1>Take me home</h1><ol><li>Tap the Share button in your browser.</li><li>Choose <b>Add to Home Screen</b>. If you see "Open as Web App", leave it on.</li><li>Open me from my new icon.</li></ol></section>
 <section id="ask" hidden><h1>Can I write to you?</h1><p>Tap the button, then choose Allow. I only write when something is done.</p><button class="go" id="allow">Let Trick write to me</button></section>
 <section id="link" hidden><h1>Almost there</h1><p>Copy my link code and give it to your PC. It only works together with the key on that PC.</p><button class="go" id="copy">Copy link code</button><button class="quiet" id="later" hidden>I already did this</button></section>
@@ -137,6 +144,7 @@ body.chat #stage{max-width:270px}body.chat #mood{display:none}body.chat main{dis
 </main>
 <script src="store.js"></script>
 <script src="days.js"></script>
+<script src="apps.js"></script>
 <script src="link.js"></script>
 <script src="talk.js"></script>
 <script src="shows.js"></script>
@@ -201,7 +209,7 @@ $("alarm").onclick = () => {
   const d = pc.data || {}; if (paired && pc.on && !(d.end > link.now())) link.ask("break").catch(() => { });
   restCard();
 };
-restCard(); setInterval(() => { pcCard(); prayCard(); restCard(); talk.news(); }, 1000);
+restCard(); apps.start(); setInterval(() => { pcCard(); prayCard(); restCard(); apps.draw(); talk.news(); }, 1000);
 days.load().then(prayCard).then(() => { if (home) { kitchen.load(); talk.load(); } });
 const sub = async () => { const r = await Promise.race([ready, new Promise(y => setTimeout(y, 6000, null))]); return r && r.pushManager ? r.pushManager.getSubscription() : null; };
 function ago(at) {

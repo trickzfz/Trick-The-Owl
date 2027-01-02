@@ -1,7 +1,7 @@
 // What the PC is doing, read from the shared mailbox and unlocked on this phone.
 const pc = { on: false, data: null, skew: 0, ready: false };
 const link = (() => {
-  let mail = null, key = null, ear = null, seen = 0, tell = () => {};
+  let mail = null, key = null, ear = null, ear2 = null, seen = 0, tell = () => {};
   const bin = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
   const put = (path, body) => fetch(mail.u + "/rooms/" + path + ".json", { method: "PUT", body: JSON.stringify(body) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const stamp = { ".sv": "timestamp" };
@@ -36,8 +36,12 @@ const link = (() => {
     days.fresh(year).then(() => tell());
     ear = new EventSource(mail.u + "/rooms/" + mail.r + "/state.json");
     ear.addEventListener("put", e => take(JSON.parse(e.data).data));
+    // The last refresh of the iPhone's own apps. The PC, the widget and the Shortcut use the same date.
+    ear2 = new EventSource(mail.u + "/rooms/" + mail.w + "/apps.json");
+    const news = e => { try { const d = JSON.parse(e.data), k = d.path.slice(1); apps.take(k ? { ...apps.data, [k]: d.data } : e.type === "patch" ? { ...apps.data, ...d.data } : d.data); } catch { } };
+    ear2.addEventListener("put", news); ear2.addEventListener("patch", news);
   }
-  function close() { if (ear) { ear.close(); ear = null; } }
+  function close() { if (ear) { ear.close(); ear = null; } if (ear2) { ear2.close(); ear2 = null; } }
   document.addEventListener("visibilitychange", () => document.hidden ? close() : open());
   setInterval(() => { if (mail && !document.hidden) check(); }, 5000);
   return {
@@ -49,6 +53,7 @@ const link = (() => {
     },
     ask: w => put(mail.w + "/ask", { w, at: stamp }),
     now: () => Date.now() + pc.skew,
+    refreshed: at => put(mail.w + "/apps/at", at || stamp),
     // Talking to him. Both ways it is locked, and it only lies in the mailbox until it is read.
     get tied() { return !!key; },
     tell: async o => put(mail.r + "/talk/q", { c: await lock(o), s: stamp }),
